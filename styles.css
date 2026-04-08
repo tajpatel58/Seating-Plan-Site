@@ -22,6 +22,7 @@ body {
     font-family: 'Playfair Display', serif;
     font-size: 42px;
     letter-spacing: 6px;
+    margin-bottom: 10px;
 }
 
 .date {
@@ -92,9 +93,14 @@ body {
 
 /* Mobile */
 @media (max-width: 768px) {
+    /* Header */
+    .top-title {
+        font-size: 14px;
+        letter-spacing: 4px;
+    }
 
     .names {
-        font-size: 30px;
+        font-size: 26px;
     }
 
     .date {
