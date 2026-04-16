@@ -59,7 +59,7 @@ body {
 
 .letter {
     font-family: 'Playfair Display', serif;
-    font-size: 120px;
+    font-size: 60px;
     margin-bottom: 30px;
 }
 
@@ -112,7 +112,7 @@ body {
     }
 
     .letter {
-        font-size: 80px;
+        font-size: 40px;
     }
 
     .row {
