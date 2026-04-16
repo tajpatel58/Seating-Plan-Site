@@ -58,7 +58,7 @@ async function loadCSV() {
 
     const tables = {};
 
-    // Build table-based structure
+    // Build table-based structure (preserves order naturally)
     for (let i = 1; i < lines.length; i++) {
         const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
 
@@ -72,6 +72,7 @@ async function loadCSV() {
                 .map(n => n.trim())
                 .filter(n => n);
 
+            // IMPORTANT: push in order encountered (no sorting later)
             tables[header].push(...names);
         });
     }
@@ -102,19 +103,18 @@ function renderSeating(tables) {
         const list = document.createElement('div');
         list.className = 'list';
 
-        tables[table]
-            .sort((a, b) => a.localeCompare(b))
-            .forEach(personName => {
-                const row = document.createElement('div');
-                row.className = 'row';
+        // NO SORT HERE — preserves spreadsheet order
+        tables[table].forEach(personName => {
+            const row = document.createElement('div');
+            row.className = 'row';
 
-                const name = document.createElement('span');
-                name.className = 'person';
-                name.textContent = personName;
+            const name = document.createElement('span');
+            name.className = 'person';
+            name.textContent = personName;
 
-                row.appendChild(name);
-                list.appendChild(row);
-            });
+            row.appendChild(name);
+            list.appendChild(row);
+        });
 
         section.appendChild(tableTitle);
         section.appendChild(list);
