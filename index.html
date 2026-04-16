@@ -58,7 +58,6 @@ async function loadCSV() {
 
     const tables = {};
 
-    // Build table-based structure (preserves order naturally)
     for (let i = 1; i < lines.length; i++) {
         const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
 
@@ -72,7 +71,6 @@ async function loadCSV() {
                 .map(n => n.trim())
                 .filter(n => n);
 
-            // IMPORTANT: push in order encountered (no sorting later)
             tables[header].push(...names);
         });
     }
@@ -84,7 +82,6 @@ function renderSeating(tables) {
     const container = document.getElementById('seatingContainer');
     container.innerHTML = '';
 
-    // Sort tables numerically (Table 1, Table 2...)
     const sortedTables = Object.keys(tables).sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, '')) || 0;
         const numB = parseInt(b.replace(/\D/g, '')) || 0;
@@ -95,7 +92,6 @@ function renderSeating(tables) {
         const section = document.createElement('div');
         section.className = 'letter-section';
 
-        // Table title
         const tableTitle = document.createElement('div');
         tableTitle.className = 'letter';
         tableTitle.textContent = table.toUpperCase();
@@ -103,7 +99,6 @@ function renderSeating(tables) {
         const list = document.createElement('div');
         list.className = 'list';
 
-        // NO SORT HERE — preserves spreadsheet order
         tables[table].forEach(personName => {
             const row = document.createElement('div');
             row.className = 'row';
@@ -122,22 +117,35 @@ function renderSeating(tables) {
     });
 }
 
-// Search (filters + hides empty tables)
+// 🔍 Improved Search Behavior
 function setupSearch() {
     const input = document.getElementById('searchInput');
 
     input.addEventListener('keyup', () => {
-        const query = input.value.toLowerCase();
+        const query = input.value.toLowerCase().trim();
 
-        document.querySelectorAll('.letter-section').forEach(section => {
+        const sections = document.querySelectorAll('.letter-section');
+
+        sections.forEach(section => {
+            const rows = section.querySelectorAll('.row');
             let hasMatch = false;
 
-            section.querySelectorAll('.row').forEach(row => {
-                const match = row.textContent.toLowerCase().includes(query);
-                row.style.display = match ? 'flex' : 'none';
-                if (match) hasMatch = true;
+            rows.forEach(row => {
+                const name = row.textContent.toLowerCase();
+
+                if (query === "") {
+                    // Reset state when search is empty
+                    row.style.display = 'flex';
+                    hasMatch = true;
+                } else if (name.includes(query)) {
+                    row.style.display = 'flex';
+                    hasMatch = true;
+                } else {
+                    row.style.display = 'none';
+                }
             });
 
+            // Show only tables that have matches
             section.style.display = hasMatch ? 'block' : 'none';
         });
     });
