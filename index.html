@@ -1,43 +1,50 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Taj & Radhika Seating Plan</title>
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+```
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+```
+
 </head>
 
 <body>
 
 <!-- Hero Image -->
+
 <div class="hero-image">
     <img src="prewedding.jpg" alt="Taj & Radhika">
 </div>
 
 <div class="container">
 
-    <!-- Header -->
-    <div class="header">
-        <div class="top-title">SEATING PLAN</div>
-        <div class="names">TAJ + RADHIKA</div>
-        <div class="date">20 - 06 - 2026</div>
-    </div>
+```
+<!-- Header -->
+<div class="header">
+    <div class="top-title">SEATING PLAN</div>
+    <div class="names">TAJ + RADHIKA</div>
+    <div class="date">20 - 06 - 2026</div>
+</div>
 
-    <!-- Search -->
-    <div class="search-wrapper">
-        <label class="search-label">Guest Search</label>
-        <input type="text" id="searchInput" class="search-box" placeholder="Find your name...">
-        <div class="search-line"></div>
-    </div>
+<!-- Search -->
+<div class="search-wrapper">
+    <label class="search-label">Guest Search</label>
+    <input type="text" id="searchInput" class="search-box" placeholder="Find your name...">
+    <div class="search-line"></div>
+</div>
 
-    <!-- Seating Data -->
-    <div id="seatingContainer"></div>
+<!-- Seating Data -->
+<div id="seatingContainer"></div>
+```
 
 </div>
 
@@ -58,7 +65,6 @@ async function loadCSV() {
 
         headers.forEach((header, index) => {
             let raw = cols[index]?.replaceAll('"','').trim();
-
             if (!raw) return;
 
             const names = raw.split(',')
@@ -79,6 +85,7 @@ async function loadCSV() {
 
 function renderSeating(people) {
     const container = document.getElementById('seatingContainer');
+    container.innerHTML = '';
 
     const grouped = {};
 
@@ -126,26 +133,40 @@ function renderSeating(people) {
     });
 }
 
-// Search
+// 🔍 Improved Search (filters rows + hides empty letters)
 function setupSearch() {
     const input = document.getElementById('searchInput');
 
     input.addEventListener('keyup', () => {
-        const query = input.value.toLowerCase();
-        const rows = document.querySelectorAll('.row');
+        const query = input.value.toLowerCase().trim();
 
-        rows.forEach(row => {
-            const text = row.textContent.toLowerCase();
+        const sections = document.querySelectorAll('.letter-section');
 
-            if (text.includes(query)) {
-                row.style.display = 'flex';
-            } else {
-                row.style.display = 'none';
-            }
+        sections.forEach(section => {
+            const rows = section.querySelectorAll('.row');
+            let hasMatch = false;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+
+                if (query === "") {
+                    row.style.display = 'flex';
+                    hasMatch = true;
+                } else if (text.includes(query)) {
+                    row.style.display = 'flex';
+                    hasMatch = true;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Hide entire letter if no matches
+            section.style.display = hasMatch ? 'block' : 'none';
         });
     });
 }
 
+// Init
 loadCSV().then(setupSearch);
 </script>
 
